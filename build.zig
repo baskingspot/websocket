@@ -65,44 +65,113 @@ pub fn build(b: *std.Build) void {
     zlib_c.linkSystemLibrary("zlib", .{ .use_pkg_config = .force });
     const zlib = zlib_c.createModule();
 
-    const echo_server = b.addExecutable(.{
-        .name = "echo-server",
-        .root_module = b.createModule(.{
-            .root_source_file = b.path("test/echo_server.zig"),
-            .target = target,
-            .optimize = optimize,
-            .link_libc = true,
-            .imports = &.{
-                .{ .name = "websocket", .module = mod },
-                .{ .name = "c", .module = zlib },
-            },
-        }),
-    });
-
-    b.installArtifact(echo_server);
-
-    const echo_run = b.addRunArtifact(echo_server);
-    echo_run.addPassthruArgs();
-
-    const echo_step = b.step("echo-server", "Run the Autobahn echo server");
-    echo_step.dependOn(&echo_run.step);
-
-    const echo_client = b.addExecutable(.{
-        .name = "echo-client",
-        .root_module = b.createModule(.{
-            .root_source_file = b.path("test/echo_client.zig"),
-            .target = target,
-            .optimize = optimize,
-            .link_libc = true,
-            .imports = &.{
-                .{ .name = "websocket", .module = mod },
-                .{ .name = "c", .module = zlib },
-            },
-        }),
-    });
-    b.installArtifact(echo_client);
-
     const examples_step = b.step("examples", "Build all examples");
+    const run_autobahn = b.path("scripts/run-autobahn.nu");
+
+    // The echo scaffolding validates a text message with stdx as it
+    // arrives, so the dependency is lazy and these targets wait for it: on
+    // the first configure pass there is no module to import yet, and the
+    // build runner fetches it and runs this script again. A consumer never
+    // reaches any of this.
+    if ((b.dependencyLazy("stdx", .{ .target = target }) catch null)) |stdx_dep| {
+        const stdx = stdx_dep.module("stdx");
+        const echo_server = b.addExecutable(.{
+            .name = "echo-server",
+            .root_module = b.createModule(.{
+                .root_source_file = b.path("test/echo_server.zig"),
+                .target = target,
+                .optimize = optimize,
+                .link_libc = true,
+                .imports = &.{
+                    .{ .name = "websocket", .module = mod },
+                    .{ .name = "stdx", .module = stdx },
+                    .{ .name = "c", .module = zlib },
+                },
+            }),
+        });
+
+        b.installArtifact(echo_server);
+
+        const echo_run = b.addRunArtifact(echo_server);
+        echo_run.addPassthruArgs();
+
+        const echo_step = b.step("echo-server", "Run the Autobahn echo server");
+        echo_step.dependOn(&echo_run.step);
+
+        const echo_client = b.addExecutable(.{
+            .name = "echo-client",
+            .root_module = b.createModule(.{
+                .root_source_file = b.path("test/echo_client.zig"),
+                .target = target,
+                .optimize = optimize,
+                .link_libc = true,
+                .imports = &.{
+                    .{ .name = "websocket", .module = mod },
+                    .{ .name = "stdx", .module = stdx },
+                    .{ .name = "c", .module = zlib },
+                },
+            }),
+        });
+        b.installArtifact(echo_client);
+
+        // The suite leaves the port in TIME_WAIT for a minute after a run, so a
+        // second run against the same port fails to bind. Pick another one with
+        // `-Dport=9003`, or because another checkout already holds 9002.
+        const conformance_port = b.option(
+            u16,
+            "port",
+            "Port for the conformance echo server (default 9002)",
+        ) orelse 9002;
+        const conformance_port_arg = b.fmt("{d}", .{conformance_port});
+
+        const conformance_script = b.addSystemCommand(&.{"nu"});
+        conformance_script.addFileArg(run_autobahn);
+        conformance_script.addArtifactArg(echo_server);
+        conformance_script.addArgs(&.{ conformance_port_arg, "echo-server", "fast" });
+        conformance_script.step.dependOn(&echo_server.step);
+        conformance_script.step.dependOn(&b.addInstallArtifact(echo_server, .{}).step);
+
+        const conformance_step = b.step("conformance", "Run the fast Autobahn conformance suite");
+        conformance_step.dependOn(&conformance_script.step);
+
+        const conformance_full_script = b.addSystemCommand(&.{"nu"});
+        conformance_full_script.addFileArg(run_autobahn);
+        conformance_full_script.addArtifactArg(echo_server);
+        conformance_full_script.addArgs(&.{ conformance_port_arg, "echo-server", "full" });
+        conformance_full_script.step.dependOn(&b.addInstallArtifact(echo_server, .{}).step);
+
+        const conformance_full_step = b.step(
+            "conformance-full",
+            "Run the full Autobahn conformance test suite",
+        );
+        conformance_full_step.dependOn(&conformance_full_script.step);
+
+        const run_autobahn_client = b.path("scripts/run-autobahn-client.nu");
+
+        const conformance_client_script = b.addSystemCommand(&.{"nu"});
+        conformance_client_script.addFileArg(run_autobahn_client);
+        conformance_client_script.addArtifactArg(echo_client);
+        conformance_client_script.addArgs(&.{ "9001", "echo-client", "fast" });
+        conformance_client_script.step.dependOn(&b.addInstallArtifact(echo_client, .{}).step);
+
+        const conformance_client_step = b.step(
+            "conformance-client",
+            "Run the fast Autobahn client conformance suite",
+        );
+        conformance_client_step.dependOn(&conformance_client_script.step);
+
+        const conformance_client_full_script = b.addSystemCommand(&.{"nu"});
+        conformance_client_full_script.addFileArg(run_autobahn_client);
+        conformance_client_full_script.addArtifactArg(echo_client);
+        conformance_client_full_script.addArgs(&.{ "9001", "echo-client", "full" });
+        conformance_client_full_script.step.dependOn(&b.addInstallArtifact(echo_client, .{}).step);
+
+        const conformance_client_full_step = b.step(
+            "conformance-client-full",
+            "Run the full Autobahn client conformance test suite",
+        );
+        conformance_client_full_step.dependOn(&conformance_client_full_script.step);
+    }
 
     const blocking_echo = b.addExecutable(.{
         .name = "blocking-echo",
@@ -145,66 +214,6 @@ pub fn build(b: *std.Build) void {
     });
     b.installArtifact(blocking_client);
     examples_step.dependOn(&blocking_client.step);
-
-    const run_autobahn = b.path("scripts/run-autobahn.nu");
-
-    // The suite leaves the port in TIME_WAIT for a minute after a run, so a
-    // second run against the same port fails to bind. Pick another one with
-    // `-Dport=9003`, or because another checkout already holds 9002.
-    const conformance_port = b.option(
-        u16,
-        "port",
-        "Port for the conformance echo server (default 9002)",
-    ) orelse 9002;
-    const conformance_port_arg = b.fmt("{d}", .{conformance_port});
-
-    const conformance_script = b.addSystemCommand(&.{"nu"});
-    conformance_script.addFileArg(run_autobahn);
-    conformance_script.addArtifactArg(echo_server);
-    conformance_script.addArgs(&.{ conformance_port_arg, "echo-server", "fast" });
-    conformance_script.step.dependOn(&echo_server.step);
-    conformance_script.step.dependOn(&b.addInstallArtifact(echo_server, .{}).step);
-
-    const conformance_step = b.step("conformance", "Run the fast Autobahn conformance suite");
-    conformance_step.dependOn(&conformance_script.step);
-
-    const conformance_full_script = b.addSystemCommand(&.{"nu"});
-    conformance_full_script.addFileArg(run_autobahn);
-    conformance_full_script.addArtifactArg(echo_server);
-    conformance_full_script.addArgs(&.{ conformance_port_arg, "echo-server", "full" });
-    conformance_full_script.step.dependOn(&b.addInstallArtifact(echo_server, .{}).step);
-
-    const conformance_full_step = b.step(
-        "conformance-full",
-        "Run the full Autobahn conformance test suite",
-    );
-    conformance_full_step.dependOn(&conformance_full_script.step);
-
-    const run_autobahn_client = b.path("scripts/run-autobahn-client.nu");
-
-    const conformance_client_script = b.addSystemCommand(&.{"nu"});
-    conformance_client_script.addFileArg(run_autobahn_client);
-    conformance_client_script.addArtifactArg(echo_client);
-    conformance_client_script.addArgs(&.{ "9001", "echo-client", "fast" });
-    conformance_client_script.step.dependOn(&b.addInstallArtifact(echo_client, .{}).step);
-
-    const conformance_client_step = b.step(
-        "conformance-client",
-        "Run the fast Autobahn client conformance suite",
-    );
-    conformance_client_step.dependOn(&conformance_client_script.step);
-
-    const conformance_client_full_script = b.addSystemCommand(&.{"nu"});
-    conformance_client_full_script.addFileArg(run_autobahn_client);
-    conformance_client_full_script.addArtifactArg(echo_client);
-    conformance_client_full_script.addArgs(&.{ "9001", "echo-client", "full" });
-    conformance_client_full_script.step.dependOn(&b.addInstallArtifact(echo_client, .{}).step);
-
-    const conformance_client_full_step = b.step(
-        "conformance-client-full",
-        "Run the full Autobahn client conformance test suite",
-    );
-    conformance_client_full_step.dependOn(&conformance_client_full_script.step);
 
     // The interop example: the WebSocket frame layer over the HTTP/1 machine
     // from baskingspot/http. Lazy, so a consumer never fetches it.
