@@ -11,18 +11,17 @@
 /// reference for how to do compression well. A real application should
 /// use a proper zlib wrapper with better buffer management.
 const std = @import("std");
-const Allocator = std.mem.Allocator;
-const Io = std.Io;
-const Stream = Io.net.Stream;
-const Address = Io.net.IpAddress;
-const mem = std.mem;
 const print = std.debug.print;
-
-const ws = @import("websocket").server;
-const utf8 = @import("stdx").utf8;
-const DeflateConfig = ws.Extension.DeflateConfig;
+const Io = std.Io;
+const Address = Io.net.IpAddress;
+const Stream = Io.net.Stream;
+const mem = std.mem;
+const Allocator = std.mem.Allocator;
 
 const c = @import("c");
+const utf8 = @import("stdx").utf8;
+const ws = @import("websocket").server;
+const DeflateConfig = ws.Extension.DeflateConfig;
 
 pub fn main(init: std.process.Init.Minimal) !void {
     var safe_allocator: std.heap.SafeAllocator = .init(std.heap.page_allocator, .{});

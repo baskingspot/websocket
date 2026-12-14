@@ -17,11 +17,11 @@
 ///
 /// Connections are handled concurrently by spawning a thread per connection.
 const std = @import("std");
-const Allocator = std.mem.Allocator;
+const print = std.debug.print;
 const http = std.http;
 const Io = std.Io;
 const mem = std.mem;
-const print = std.debug.print;
+const Allocator = std.mem.Allocator;
 
 const ws = @import("websocket").server;
 

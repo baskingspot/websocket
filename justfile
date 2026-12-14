@@ -71,12 +71,12 @@ report PORT="8080": autobahn-setup
     @echo "http://localhost:{{ PORT }}/index.html"
     python3 -m http.server -d test/autobahn/reports -b 127.0.0.1 {{ PORT }}
 
-[doc("Lint Zig, Nushell, Nix, Markdown, the workflows, and this justfile: ziglint-0-17, the ast-grep house rules, zig fmt, nufmt, nix fmt, oxfmt, actionlint, zizmor, and just --fmt")]
+[doc("Lint Zig, Nushell, Nix, Markdown, the workflows, and this justfile: ziglint, the ast-grep house rules, ziglint fmt, nufmt, nix fmt, oxfmt, actionlint, zizmor, and just --fmt")]
 [group("lint")]
 lint:
-    ziglint-0-17
+    ziglint
     baskingspot-lint src
-    zig fmt --check src test examples build.zig build.zig.zon
+    ziglint fmt --check src test examples build.zig build.zig.zon
     nufmt --dry-run --all-recurse
     nix fmt -- --ci
     oxfmt --check .oxfmtrc.jsonc README.md AGENTS.md CHANGELOG.md docs/content docs/config.toml .github
@@ -87,7 +87,7 @@ lint:
 [doc("Format everything lint checks")]
 [group("lint")]
 fmt:
-    zig fmt src test examples build.zig build.zig.zon
+    ziglint fmt src test examples build.zig build.zig.zon
     nufmt --all-recurse
     nix fmt
     oxfmt .oxfmtrc.jsonc README.md AGENTS.md CHANGELOG.md docs/content docs/config.toml .github

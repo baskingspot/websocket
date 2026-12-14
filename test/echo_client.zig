@@ -6,18 +6,17 @@
 /// echoes back everything the server sends, then triggers report generation.
 /// Supports permessage-deflate (RFC 7692) when offered by the server.
 const std = @import("std");
-const Allocator = std.mem.Allocator;
-const Io = std.Io;
-const Stream = Io.net.Stream;
-const Address = Io.net.IpAddress;
-const mem = std.mem;
 const print = std.debug.print;
-
-const ws = @import("websocket").client;
-const utf8 = @import("stdx").utf8;
-const DeflateConfig = ws.Extension.DeflateConfig;
+const Io = std.Io;
+const Address = Io.net.IpAddress;
+const Stream = Io.net.Stream;
+const mem = std.mem;
+const Allocator = std.mem.Allocator;
 
 const c = @import("c");
+const utf8 = @import("stdx").utf8;
+const ws = @import("websocket").client;
+const DeflateConfig = ws.Extension.DeflateConfig;
 
 pub fn main(init: std.process.Init.Minimal) !void {
     var safe_allocator: std.heap.SafeAllocator = .init(std.heap.page_allocator, .{});

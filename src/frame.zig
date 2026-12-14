@@ -1,8 +1,8 @@
 const std = @import("std");
 const assert = std.debug.assert;
-const testing = std.testing;
-const mem = std.mem;
 const Io = std.Io;
+const mem = std.mem;
+const testing = std.testing;
 
 /// The 4-byte masking key used to mask/unmask WebSocket frame payloads (RFC 6455 Section 5.3).
 pub const MaskKey = [4]u8;

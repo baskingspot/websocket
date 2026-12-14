@@ -8,9 +8,9 @@
 ///   Terminal 1: zig-out/bin/blocking-echo
 ///   Terminal 2: zig-out/bin/blocking-client
 const std = @import("std");
+const print = std.debug.print;
 const Io = std.Io;
 const mem = std.mem;
-const print = std.debug.print;
 
 const ws = @import("websocket").client;
 

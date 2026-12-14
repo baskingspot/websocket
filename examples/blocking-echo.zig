@@ -12,10 +12,10 @@
 /// connection, and `http-echo.zig` for the same upgrade through
 /// `baskingspot/http`.
 const std = @import("std");
-const Allocator = std.mem.Allocator;
+const print = std.debug.print;
 const Io = std.Io;
 const mem = std.mem;
-const print = std.debug.print;
+const Allocator = std.mem.Allocator;
 
 const ws = @import("websocket").server;
 

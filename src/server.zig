@@ -11,6 +11,10 @@ const Io = std.Io;
 const testing = std.testing;
 
 const close = @import("close.zig");
+const frame = @import("frame.zig");
+const handshake = @import("handshake.zig");
+const parse = @import("parse.zig");
+
 /// Close status codes defined by RFC 6455 Section 7.4.
 pub const CloseCode = close.CloseCode;
 /// Parsed close frame payload containing the status code and optional reason bytes.
@@ -19,47 +23,44 @@ pub const ClosePayload = close.ClosePayload;
 pub const parseClosePayload = close.parseClosePayload;
 /// Supported negotiated WebSocket extensions.
 pub const Extension = @import("extension.zig").Extension;
-const frame = @import("frame.zig");
-/// WebSocket frame opcode.
-pub const Opcode = frame.Opcode;
-/// Decoded frame header and its serialized buffer helper.
-pub const FrameHeader = frame.FrameHeader;
-/// Four-byte masking key used by client frames.
-pub const MaskKey = frame.MaskKey;
-/// Stateful XOR mask for masking and unmasking payload bytes.
-pub const Mask = frame.Mask;
-/// RSV bitset from the frame header.
-pub const RsvBits = frame.RsvBits;
-/// Streaming parser event.
-pub const Event = frame.Event;
-/// Protocol errors reported while parsing inbound frames.
-pub const ParseError = frame.ParseError;
-/// Options for frame-writing helpers.
-pub const WriteFrameOptions = frame.WriteFrameOptions;
 /// Buffer type for a base64-encoded `Sec-WebSocket-Accept` value.
 pub const AcceptKey = frame.AcceptKey;
+/// Streaming parser event.
+pub const Event = frame.Event;
+/// Decoded frame header and its serialized buffer helper.
+pub const FrameHeader = frame.FrameHeader;
+/// Stateful XOR mask for masking and unmasking payload bytes.
+pub const Mask = frame.Mask;
+/// Four-byte masking key used by client frames.
+pub const MaskKey = frame.MaskKey;
 /// Maximum payload length for WebSocket control frames (ping, pong, close).
 pub const max_control_payload_len = frame.max_control_payload_len;
-const handshake = @import("handshake.zig");
+/// WebSocket frame opcode.
+pub const Opcode = frame.Opcode;
+/// Protocol errors reported while parsing inbound frames.
+pub const ParseError = frame.ParseError;
+/// RSV bitset from the frame header.
+pub const RsvBits = frame.RsvBits;
+/// Options for frame-writing helpers.
+pub const WriteFrameOptions = frame.WriteFrameOptions;
 /// Compute the `Sec-WebSocket-Accept` header value for an upgrade response.
 pub const computeAcceptKey = handshake.computeAcceptKey;
 /// WebSocket-specific fields extracted from an HTTP upgrade request.
 pub const UpgradeRequest = handshake.UpgradeRequest;
-/// Validate the WebSocket-specific headers from an upgrade request.
-pub const validateUpgradeRequest = handshake.validateUpgradeRequest;
 /// Prebuilt HTTP 101 response for a successful WebSocket upgrade.
 pub const UpgradeResponse = handshake.UpgradeResponse;
+/// Validate the WebSocket-specific headers from an upgrade request.
+pub const validateUpgradeRequest = handshake.validateUpgradeRequest;
 /// Fragmented message writer that leaves each emitted frame unmasked.
 pub const MessageWriter = @import("message_writer.zig").ServerMessageWriter;
-const parse = @import("parse.zig");
-/// Frame parser for masked frames received by a server.
-pub const Parser = parse.ServerParser;
-/// Message-oriented parser for server connections.
-pub const FrameHandler = parse.ServerFrameHandler;
-/// Parser options shared by both roles.
-pub const Options = parse.Options;
 /// Fragmentation validator shared by both roles.
 pub const MessageValidator = parse.MessageValidator;
+/// Parser options shared by both roles.
+pub const Options = parse.Options;
+/// Message-oriented parser for server connections.
+pub const FrameHandler = parse.ServerFrameHandler;
+/// Frame parser for masked frames received by a server.
+pub const Parser = parse.ServerParser;
 
 /// Write a complete frame (header + payload) to `writer`. The caller is
 /// responsible for flushing when ready — this allows batching multiple

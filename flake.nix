@@ -84,10 +84,6 @@
             pypy
             python3
             zlib
-            # ziglint with the target std's doc comments, so the deprecation
-            # rule checks the oldest API surface this repo supports, which is
-            # 0.17.
-            config.packages."ziglint-0-17"
           ];
         in
         {
@@ -97,6 +93,8 @@
               config.devShells.docs
               config.devShells."zig-0-17"
             ];
+            # ziglint comes from that 0.17 shell's toolchain set (0.10.1), and
+            # its deprecation rule reads the std that `zig env` names.
             packages = projectTools;
             shellHook = ''
               export AUTOBAHN_CHECKOUT_DIR="${autobahn-testsuite}"

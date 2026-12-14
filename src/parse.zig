@@ -1,26 +1,27 @@
 const std = @import("std");
 const assert = std.debug.assert;
-const testing = std.testing;
 const mem = std.mem;
+const testing = std.testing;
 
 const close = @import("close.zig");
 const CloseCode = close.CloseCode;
 const parseClosePayload = close.parseClosePayload;
 const extension = @import("extension.zig");
-pub const Extension = extension.Extension;
 const frame = @import("frame.zig");
-const Opcode = frame.Opcode;
-const RsvBits = frame.RsvBits;
-const FrameHeader = frame.FrameHeader;
-const MaskKey = frame.MaskKey;
-const Mask = frame.Mask;
-const Event = frame.Event;
-const ParseError = frame.ParseError;
-const HeaderBuffer = frame.HeaderBuffer;
 const ControlBuffer = frame.ControlBuffer;
+const Event = frame.Event;
+const FrameHeader = frame.FrameHeader;
+const HeaderBuffer = frame.HeaderBuffer;
+const Mask = frame.Mask;
+const MaskKey = frame.MaskKey;
 const max_header_len = frame.max_header_len;
+const Opcode = frame.Opcode;
+const ParseError = frame.ParseError;
 const readInt = frame.readInt;
+const RsvBits = frame.RsvBits;
 const writeInt = frame.writeInt;
+
+pub const Extension = extension.Extension;
 
 /// Parser options shared by the client and server role APIs.
 pub const Options = struct {
