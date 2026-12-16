@@ -61,11 +61,10 @@ one for its side of the connection. `websocket` builds with Zig 0.17.
 ## Work on it
 
 ```sh
-nix develop
 just ci
 ```
 
-`nix develop` provides the toolchain. `just ci` runs the tests, the lint, the
+Direnv loads the dev shell. `just ci` runs the tests, the lint, the
 examples, the fast Autobahn profile, and the site build. `just conformance-full`
 runs every Autobahn case, takes over ten minutes, and needs about 2 GB of
 memory.

@@ -57,10 +57,12 @@ RFC 6455 frames and the upgrade handshake in Zig, with no IO and no allocator.
 
 ## Environment
 
-- Zig 0.17 from `nix develop`, through `baskingspot/nix`'s `zig."0.17"`
-  module. Read the `zig-017` skill before writing Zig here. The library, the
-  tests, and every example build on that one toolchain; the manifest's
-  `minimum_zig_version` is `0.17.0`.
+- Direnv loads the dev shell from `.envrc`, which provides Zig 0.17 through
+  `baskingspot/nix`'s `zig."0.17"` module. The shell is already in it, so run
+  commands directly. For another directory's dev shell, use
+  `direnv exec <dir> <command>`. Read the `zig-017` skill before writing Zig
+  here. The library, the tests, and every example build on that one toolchain;
+  the manifest's `minimum_zig_version` is `0.17.0`.
 - The flake is the environment. A missing tool goes in `flake.nix`; do not
   install it globally.
 - The Autobahn runtime is Python 2 on PyPy, built from a pinned source checkout
