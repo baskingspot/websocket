@@ -484,7 +484,7 @@ test "feed: complete unmasked text frame in one call" {
 
 test "feed: masked frame (verify unmasking)" {
     // Server parser expects masked frames.
-    var p = ServerParser.init(.{});
+    var p: ServerParser = .init(.{});
     const mask_key = [4]u8{ 0x37, 0xFA, 0x21, 0x3D };
     const payload_text = "Hello";
 
@@ -681,7 +681,7 @@ test "feed: reserved RSV bit" {
 }
 
 test "feed: mask required (server expects mask)" {
-    var p = ServerParser.init(.{});
+    var p: ServerParser = .init(.{});
     var buf = [_]u8{ 0x81, 0x00 }; // FIN + text, no mask bit
     const result = p.feed(&buf);
     try testing.expectError(error.MaskRequired, result);
@@ -970,7 +970,7 @@ test "round-trip: FrameHeader.Buffer → feed for all standard opcodes" {
 
 test "round-trip: FrameHeader.Buffer → feed with mask" {
     const mask_key = [4]u8{ 0x37, 0xFA, 0x21, 0x3D };
-    var p = ServerParser.init(.{}); // server expects masked
+    var p: ServerParser = .init(.{}); // server expects masked
 
     const header: FrameHeader.Buffer = .init(.{
         .opcode = .text,
