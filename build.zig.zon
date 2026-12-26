@@ -21,8 +21,8 @@
         // The UTF-8 validator the caller-side test carries across fragments.
         // Lazy: it is not part of the library, so a consumer never fetches it.
         .stdx = .{
-            .url = "https://baskingspot.dev/stdx/v0.10.0.tar.gz",
-            .hash = "stdx-0.10.0-CcWegm2UGACWmASE5OlTYptLDigU1dXf1qcrBuZW6Lm7",
+            .url = "https://baskingspot.dev/stdx/v0.11.0.tar.gz",
+            .hash = "stdx-0.11.0-CcWegjHbGAAN1ghNnJlXKWPI3Hv_2E1Tk9AUE9uJIuUR",
             .lazy = true,
         },
     },
