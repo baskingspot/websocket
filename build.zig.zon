@@ -7,8 +7,8 @@
         // The HTTP layer the interop example drives. Lazy: only that example
         // imports it, and the library never does.
         .http = .{
-            .url = "git+https://github.com/baskingspot/http#ae92729c04a5841617db7dcc9ec5e16bb71e649a",
-            .hash = "http-0.8.2-bxrZzSBJGgD5q3etkOMVRH6-hdwZtHWeyYy8gx5rR9EO",
+            .url = "https://baskingspot.dev/http/v0.9.1.tar.gz",
+            .hash = "http-0.9.1-bxrZzViAGgAY4ziXkRGOdwn7OD_rqXMySsugbrKNHNYn",
             .lazy = true,
         },
         // The test runner and the bench engine. Lazy: only the root build
